@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Briç Skor</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--pri:#0f766e;--pri2:#115e59;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--pri2);text-decoration:none}a:hover{text-decoration:underline}
+header{background:linear-gradient(135deg,#0f172a,#134e4a);color:#fff;padding:14px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header a{color:#fff}header h1{font-size:19px;margin:0;font-weight:700}header nav{margin-left:auto;display:flex;gap:14px;font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 2px #0001}
+h2{margin:0 0 10px;font-size:18px}h3{margin:0 0 8px;font-size:15px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{white-space:nowrap;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#f8fafc}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr:hover td{background:#f8fafc}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:12px;color:var(--mut);text-align:center;padding:4px 0;font-weight:600}
+.cal .d{min-height:74px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff;font-size:12px;overflow:hidden}
+.cal .d.o{background:transparent;border-color:transparent}.cal .d.bugun{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.cal .d b{display:block;color:var(--mut);font-weight:600;margin-bottom:2px}
+.chip{display:block;background:#ccfbf1;color:#134e4a;border-radius:6px;padding:2px 5px;margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{background:#99f6e4;text-decoration:none}
+.bar{height:6px;background:#e2e8f0;border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--pri)}
+.pct{font-weight:700}.hi{color:#15803d}.lo{color:#b91c1c}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs a{padding:6px 12px;border-radius:999px;background:#e2e8f0;color:var(--ink);font-weight:600;font-size:14px}.tabs a.on{background:var(--pri);color:#fff}
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.bg a{display:block;text-align:center;padding:10px 0;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:700}
+.btn{display:inline-block;border:0;border-radius:8px;padding:9px 16px;background:var(--pri);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.btn.g{background:#e2e8f0;color:var(--ink)}.btn.r{background:#fee2e2;color:#991b1b}.btn:hover{text-decoration:none;filter:brightness(.95)}
+input,select{font:inherit;padding:8px;border:1px solid #cbd5e1;border-radius:8px;width:100%;background:#fff}
+label{display:block;margin:10px 0 3px;font-weight:600;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.dia{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:6px;max-width:440px;margin:0 auto;text-align:center}
+.dia .hand{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px;text-align:left;line-height:1.5}
+.dia .hand small{color:var(--mut)}.dia .c{display:flex;align-items:center;justify-content:center}
+.dia .mid{background:#134e4a;color:#fff;border-radius:8px;padding:6px;font-size:13px;display:flex;flex-direction:column;justify-content:center}
+.r{color:var(--red)}.k{color:#0f172a}
+.msg{padding:10px 12px;border-radius:8px;margin-top:10px}.ok{background:#dcfce7;color:#166534}.er{background:#fee2e2;color:#991b1b}
+@media(max-width:560px){.cal .d{min-height:56px;font-size:11px}main{padding:10px}.hide-s{display:none}}
+</style></head><body>
+<header><h1><a href="#/">♠ Briç Skor</a></h1><nav><a href="#/">Takvim</a><a href="#/yukle">Sonuç yükle</a></nav></header>
+<main id="app"><div class="card">Yükleniyor…</div></main>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const SYM={S:'♠',H:'♥',D:'♦',C:'♣'};
+const app=$('#app');
+const cache={};
+
+// ---------- veri ----------
+async function takvim(){const r=await fetch('/api/takvim');return r.ok?r.json():[]}
+async function metin(url){const r=await fetch(url);if(!r.ok)return null;const b=await r.arrayBuffer();
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1254').decode(b)}}
+
+function sonucAyristir(t){
+  const lines=t.split(/\r?\n/);const hc=lines[0].replace(/"/g,'').split('\t').map(x=>x.trim());
+  const yonlu=hc.includes('PrimaryGrouping');
+  const ix=a=>hc.indexOf(a);const al=(p,i)=>i<0||i>=p.length?'':p[i].replace(/"/g,'').trim();
+  const cift=[],bord={};
+  for(let i=1;i<lines.length;i++){
+    const p=lines[i].split('\t');if(p.length<6)continue;
+    const temiz=lines[i].replace(/"/g,'');
+    const ns=temiz.includes('N-S'),ew=temiz.includes('E-W');
+    if((ns||ew)&&!temiz.includes('PrimaryGrouping')){
+      let pc=parseFloat(al(p,ix('TotalPercentage')).replace('%',''));if(isNaN(pc))pc=0;if(pc>100)pc/=2;
+      const id=al(p,ix('PairId'));
+      cift.push({yon:ns?'N-S':'E-W',sira:al(p,ix('Rank')),id,masa:al(p,ix('Table')),ad:al(p,ix('Names'))||('Çift '+id),mp:al(p,ix('TotalScoreMP')),yuzde:pc});
+    }else if(/^\d+$/.test(p[0])){
+      const bn=+p[0];if(bn<1||bn>64)continue;
+      const k=p[5].replace(/"/g,'').trim();if(k===''||k==='-')continue;
+      const a=p.length>=15,si=a?9:8,c=x=>(p[x]||'').replace(/"/g,'').trim();
+      const nsy=parseFloat(c(a?13:12));
+      let ewy=parseFloat(c(a?14:13));if(isNaN(ewy))ewy=isNaN(nsy)?NaN:100-nsy;
+      (bord[bn]=bord[bn]||[]).push({masa:c(1),tur:c(2),ns:c(3),ew:c(4),kontrat:k,oyn:c(6),sonuc:c(7),atak:a?c(8):'',
+        nsp:c(si),ewp:c(si+1),nsy,ewy});
+    }
+  }
+  return {cift,bord,yonlu,byId:Object.fromEntries(cift.map(x=>[x.id,x]))};
+}
+
+function elCoz(cs){
+  const c=cs.trim().toLowerCase().slice(0,26);const dirs=['N','E','S','W'];
+  const tum=[];for(const s of ['S','H','D','C'])for(const r of ['A','K','Q','J','10','9','8','7','6','5','4','3','2'])tum.push([s,r]);
+  const h={};for(const d of dirs)h[d]={S:[],H:[],D:[],C:[]};
+  [...c].forEach((ch,i)=>{const v=ch.charCodeAt(0)-97;if(v<0||v>15)return;
+    const d1=dirs[Math.floor(v/4)%4],d2=dirs[v%4],i1=i*2,i2=i*2+1;
+    if(i1<52)h[d1][tum[i1][0]].push(tum[i1][1]);if(i2<52)h[d2][tum[i2][0]].push(tum[i2][1]);});
+  return h;
+}
+function dlmAyristir(t){const o={};if(!t)return o;for(const l of t.split(/\r?\n/)){const m=l.trim().match(/^Board\s+(\d+)\s*=\s*(.+)$/i);if(m){try{o[+m[1]]=elCoz(m[2])}catch{}}}return o}
+
+async function yukle(id){
+  if(cache[id])return cache[id];
+  const [s,d]=await Promise.all([metin(`/veri/${id}/sonuc.txt`),metin(`/veri/${id}/el.dlm`)]);
+  if(!s)throw new Error('Sonuç dosyası bulunamadı.');
+  return cache[id]={...sonucAyristir(s),eller:dlmAyristir(d)};
+}
+
+// ---------- yardımcılar ----------
+const DEAL=['K','D','G','B'],DEALEN=['N','E','S','W'];
+const VUL=['Zonsuz','K-G Zonda','D-B Zonda','Herkes Zonda','K-G Zonda','D-B Zonda','Herkes Zonda','Zonsuz','D-B Zonda','Herkes Zonda','Zonsuz','K-G Zonda','Herkes Zonda','Zonsuz','K-G Zonda','D-B Zonda'];
+const dealer=b=>DEAL[(b-1)%4],vulN=b=>VUL[(b-1)%16];
+function kon(k){const m=k.match(/^(\d)([CDHSN])(X{0,2})$/i);if(!m)return esc(k);const s=m[2].toUpperCase();
+  return m[1]+(s==='N'?'NT':`<span class="${s==='H'||s==='D'?'r':'k'}">${SYM[s]}</span>`)+(m[3]?m[3].toUpperCase():'')}
+const DK={N:'K',S:'G',E:'D',W:'B'};
+function sonucFark(k,s){const m=k.match(/^(\d)/);if(!m||!/^\d+$/.test(s))return s||'';const f=+s-6-+m[1];return f===0?'=':f>0?'+'+f:String(f)}
+const pc=x=>isNaN(x)?'-':x.toFixed(2).replace(/\.?0+$/,'')+'%';
+const pcc=x=>x>=60?'hi':x<40?'lo':'';
+function elHtml(el,b){if(!el)return '<p class="mut">Bu bord için el kaydı yüklenmemiş.</p>';
+  const H=d=>['S','H','D','C'].map(s=>`<span class="${s==='H'||s==='D'?'r':'k'}">${SYM[s]}</span> ${el[d][s].length?el[d][s].join(' '):'—'}`).join('<br>');
+  const hcp=d=>{let n=0;for(const s of 'SHDC')for(const r of el[d][s])n+={A:4,K:3,Q:2,J:1}[r]||0;return n};
+  const box=(d,ad)=>`<div class="hand"><small>${ad} · ${hcp(d)} HCP</small><br>${H(d)}</div>`;
+  return `<div class="dia"><div></div>${box('N','Kuzey')}<div></div>${box('W','Batı')}
+  <div class="mid"><b>Bord ${b}</b>Dağıtan: ${dealer(b)}<br>${vulN(b)}</div>${box('E','Doğu')}<div></div>${box('S','Güney')}<div></div></div>`}
+function bsol(el,b,id){if(!el)return '';const pb=d=>['S','H','D','C'].map(s=>el[d][s].map(r=>r==='10'?'T':r).join('')).join('.');
+  const tarih=id.slice(0,10);
+  const q=new URLSearchParams({board:b,dealer:DEALEN[DEAL.indexOf(dealer(b))],vul:{'Zonsuz':'None','K-G Zonda':'NS','D-B Zonda':'EW','Herkes Zonda':'All'}[vulN(b)],north:pb('N'),south:pb('S'),east:pb('E'),west:pb('W'),club:location.host,event:tarih,analyse:'true'});
+  return `<a class="btn g" target="_blank" rel="noopener" href="https://dds.bridgewebs.com/bsol2/ddummy.htm?${q}">🔍 Çift kapalı analiz</a>`}
+const ad2=(R,id)=>R.byId[id]?R.byId[id].ad:'Çift '+id;
+
+// ---------- sayfalar ----------
+let ay=new Date();ay.setDate(1);
+async function sayfaTakvim(){
+  const L=await takvim();const y=ay.getFullYear(),m=ay.getMonth();
+  const key=(d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const harita={};for(const t of L){(harita[t.tarih]=harita[t.tarih]||[]).push(t)}
+  const ilkGun=(new Date(y,m,1).getDay()+6)%7,gun=new Date(y,m+1,0).getDate(),bugun=new Date().toISOString().slice(0,10);
+  let h=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<div class="h">${x}</div>`).join('');
+  for(let i=0;i<ilkGun;i++)h+='<div class="d o"></div>';
+  for(let d=1;d<=gun;d++){const k=key(d);h+=`<div class="d${k===bugun?' bugun':''}"><b>${d}</b>${(harita[k]||[]).map(t=>`<a class="chip" href="#/t/${t.id}" title="${esc(t.ad)}">${esc(t.ad)}</a>`).join('')}</div>`}
+  const son=L.slice(0,12);
+  app.innerHTML=`<div class="card"><div class="row" style="margin-bottom:10px"><button class="btn g" id="on" style="flex:0">‹</button><h2 style="text-align:center;margin:0">${AY[m]} ${y}</h2><button class="btn g" id="sn" style="flex:0">›</button></div><div class="cal">${h}</div></div>
+  <div class="card"><h2>Son turnuvalar</h2>${son.length?`<table><tr><th>Tarih</th><th>Turnuva</th><th class="hide-s">Birinci</th><th class="n hide-s">%</th></tr>${son.map(t=>`<tr><td>${t.tarih.split('-').reverse().join('.')}</td><td><a href="#/t/${t.id}">${esc(t.ad)}</a></td><td class="hide-s">${esc(t.birinci||'')}</td><td class="n hide-s">${esc(t.yuzde||'')}</td></tr>`).join('')}</table>`:'<p class="mut">Henüz turnuva yüklenmemiş.</p>'}</div>`;
+  $('#on').onclick=()=>{ay.setMonth(ay.getMonth()-1);sayfaTakvim()};$('#sn').onclick=()=>{ay.setMonth(ay.getMonth()+1);sayfaTakvim()};
+}
+async function baslik(id){const L=await takvim();return L.find(x=>x.id===id)||{id,ad:id,tarih:id.slice(0,10)}}
+function sekme(id,a){return `<div class="tabs"><a class="${a==='s'?'on':''}" href="#/t/${id}">Sıralama</a><a class="${a==='b'?'on':''}" href="#/t/${id}/b">Bordlar</a></div>`}
+function bas(t){return `<div class="card"><h2 style="margin:0">${esc(t.ad)}</h2><span class="mut">${t.tarih.split('-').reverse().join('.')}</span></div>`}
+
+async function sayfaSiralama(id){
+  const [t,R]=await Promise.all([baslik(id),yukle(id)]);
+  const tablo=(L,bas)=>`<div class="card">${bas?`<h3>${bas}</h3>`:''}<table><tr><th>#</th><th>Çift</th><th class="n hide-s">MP</th><th class="n">%</th><th class="hide-s" style="width:90px"></th></tr>${L.map(c=>`<tr><td>${esc(c.sira)}</td><td><a href="#/t/${id}/c/${c.id}">${esc(c.ad)}</a></td><td class="n hide-s">${esc(c.mp)}</td><td class="n pct ${pcc(c.yuzde)}">${c.yuzde.toFixed(2)}</td><td class="hide-s"><div class="bar"><i style="width:${Math.min(100,c.yuzde)}%"></i></div></td></tr>`).join('')}</table></div>`;
+  const sirali=a=>a.slice().sort((x,y)=>(+x.sira||999)-(+y.sira||999));
+  app.innerHTML=bas(t)+sekme(id,'s')+(R.yonlu?tablo(sirali(R.cift.filter(c=>c.yon==='N-S')),'Kuzey-Güney')+tablo(sirali(R.cift.filter(c=>c.yon==='E-W')),'Doğu-Batı'):tablo(sirali(R.cift),''));
+}
+async function sayfaBordlar(id){
+  const [t,R]=await Promise.all([baslik(id),yukle(id)]);
+  const n=[...new Set([...Object.keys(R.bord),...Object.keys(R.eller)].map(Number))].sort((a,b)=>a-b);
+  app.innerHTML=bas(t)+sekme(id,'b')+`<div class="card"><div class="bg">${n.map(b=>`<a href="#/t/${id}/b/${b}">${b}</a>`).join('')}</div></div>`;
+}
+async function sayfaBord(id,b){
+  b=+b;const [t,R]=await Promise.all([baslik(id),yukle(id)]);
+  const L=(R.bord[b]||[]).slice().sort((x,y)=>(y.nsy||0)-(x.nsy||0));
+  const var_=Object.keys(R.bord).map(Number).sort((a,c)=>a-c),i=var_.indexOf(b);
+  const gez=`<div class="row" style="margin-bottom:10px"><a class="btn g" style="flex:0" href="#/t/${id}/b/${var_[i-1]||b}">‹</a><a class="btn g" href="#/t/${id}/b" style="text-align:center">Tüm bordlar</a><a class="btn g" style="flex:0" href="#/t/${id}/b/${var_[i+1]||b}">›</a></div>`;
+  app.innerHTML=bas(t)+gez+`<div class="card">${elHtml(R.eller[b],b)}<p style="text-align:center;margin:12px 0 0">${bsol(R.eller[b],b,id)}</p></div>
+  <div class="card"><h2>Bord ${b} sonuçları</h2><table><tr><th>K-G</th><th>D-B</th><th>Kontrat</th><th>Oy.</th><th>Sonuç</th><th class="n">K-G</th><th class="n">D-B</th><th class="n">K-G %</th></tr>${L.map(r=>`<tr><td><a href="#/t/${id}/c/${r.ns}">${esc(ad2(R,r.ns))}</a></td><td><a href="#/t/${id}/c/${r.ew}">${esc(ad2(R,r.ew))}</a></td><td>${kon(r.kontrat)}</td><td>${DK[r.oyn]||esc(r.oyn)}</td><td>${esc(sonucFark(r.kontrat,r.sonuc))}</td><td class="n">${r.nsp&&r.nsp!=='-'?esc(r.nsp):''}</td><td class="n">${r.ewp&&r.ewp!=='-'?esc(r.ewp):''}</td><td class="n pct ${pcc(r.nsy)}">${pc(r.nsy)}</td></tr>`).join('')}</table></div>`;
+}
+async function sayfaCift(id,cid){
+  const [t,R]=await Promise.all([baslik(id),yukle(id)]);const c=R.byId[cid];
+  const satir=[];for(const [b,L] of Object.entries(R.bord))for(const r of L){
+    if(r.ns===cid)satir.push({b:+b,r,taraf:'N-S',rak:r.ew,skor:r.nsp,y:r.nsy});
+    else if(r.ew===cid)satir.push({b:+b,r,taraf:'E-W',rak:r.ns,skor:r.ewp,y:r.ewy});}
+  satir.sort((a,b)=>(+a.r.tur-+b.r.tur)||(a.b-b.b));
+  app.innerHTML=bas(t)+`<div class="card"><h2 style="margin:0">${esc(c?c.ad:'Çift '+cid)}</h2><span class="mut">${c?`Sıra ${esc(c.sira)} · %${c.yuzde.toFixed(2)} · MP ${esc(c.mp)}`:''}</span></div>
+  <div class="card"><table><tr><th>Tur</th><th>Bord</th><th>Rakip</th><th>Kontrat</th><th>Oy.</th><th>Sonuç</th><th class="n">Skor</th><th class="n">%</th></tr>${satir.map(s=>`<tr><td>${esc(s.r.tur)}</td><td><a href="#/t/${id}/b/${s.b}">${s.b}</a></td><td><a href="#/t/${id}/c/${s.rak}">${esc(ad2(R,s.rak))}</a></td><td>${kon(s.r.kontrat)}</td><td>${DK[s.r.oyn]||esc(s.r.oyn)}</td><td>${esc(sonucFark(s.r.kontrat,s.r.sonuc))}</td><td class="n">${s.skor&&s.skor!=='-'?esc(s.skor):''}</td><td class="n pct ${pcc(s.y)}">${pc(s.y)}</td></tr>`).join('')}</table></div>`;
+}
+
+// ---------- yönetici: yükleme ----------
+function dosyadanTarih(ad){let m=ad.match(/(\d{2})[-._](\d{2})[-._](\d{4})/);if(m)return `${m[3]}-${m[2]}-${m[1]}`;m=ad.match(/(\d{4})[-._](\d{2})[-._](\d{2})/);if(m)return m[0].replace(/[._]/g,'-');m=ad.match(/(\d{4})(\d{2})(\d{2})/);return m?`${m[1]}-${m[2]}-${m[3]}`:''}
+async function sayfaYukle(){
+  const L=await takvim();const sifre=localStorage.getItem('skor_sifre')||'';
+  app.innerHTML=`<div class="card"><h2>Sonuç yükle</h2>
+  <label>Yönetici şifresi</label><input id="sf" type="password" value="${esc(sifre)}" autocomplete="current-password">
+  <label>Turnuva adı</label><input id="ad" list="adlar" placeholder="örn. Cuma Butler"><datalist id="adlar">${['Lehman-1','Lehman-2','TBF Simultane','Cuma Butler','Pazar Butler','İkili'].map(x=>`<option value="${x}">`).join('')}</datalist>
+  <label>Tarih</label><input id="tr" type="date">
+  <label>Sonuç TXT (Magic Contest / Volkanik Howell)</label><input id="sn" type="file" accept=".txt">
+  <label>El dosyası DLM (isteğe bağlı)</label><input id="el" type="file" accept=".dlm">
+  <p><button class="btn" id="gonder">Yükle</button></p><div id="ms"></div></div>
+  <div class="card"><h2>Yüklenenler</h2><table>${L.map(t=>`<tr><td>${t.tarih.split('-').reverse().join('.')}</td><td><a href="#/t/${t.id}">${esc(t.ad)}</a></td><td>${t.el?'el ✓':''}</td><td class="n"><button class="btn r" data-sil="${t.id}">Sil</button></td></tr>`).join('')||'<tr><td class="mut">Henüz yok.</td></tr>'}</table></div>`;
+  $('#sn').onchange=e=>{const f=e.target.files[0];if(f&&!$('#tr').value)$('#tr').value=dosyadanTarih(f.name)};
+  $('#el').onchange=e=>{const f=e.target.files[0];if(f&&!$('#tr').value)$('#tr').value=dosyadanTarih(f.name)};
+  const mesaj=(t,k)=>$('#ms').innerHTML=`<div class="msg ${k}">${esc(t)}</div>`;
+  $('#gonder').onclick=async()=>{
+    const sf=$('#sf').value;if(!$('#sn').files[0])return mesaj('Sonuç TXT dosyasını seçin.','er');
+    const fd=new FormData();fd.append('ad',$('#ad').value);fd.append('tarih',$('#tr').value);fd.append('sonuc',$('#sn').files[0]);if($('#el').files[0])fd.append('el',$('#el').files[0]);
+    mesaj('Yükleniyor…','ok');
+    try{const r=await fetch('/api/yukle',{method:'POST',headers:{'x-sifre':sf},body:fd});const j=await r.json();
+      if(!r.ok)return mesaj(j.hata||'Hata','er');localStorage.setItem('skor_sifre',sf);delete cache[j.id];
+      $('#ms').innerHTML=`<div class="msg ok">Yüklendi: ${j.cift} çift, ${j.bord} bord${j.el?', el dosyası var':', el dosyası yok'}. <a href="#/t/${j.id}">Sayfayı aç →</a></div>`}
+    catch(e){mesaj('Bağlantı hatası.','er')}};
+  document.querySelectorAll('[data-sil]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Bu turnuva silinsin mi?'))return;
+    const r=await fetch('/api/sil',{method:'POST',headers:{'x-sifre':$('#sf').value,'content-type':'application/json'},body:JSON.stringify({id:b.dataset.sil})});
+    if(r.ok)sayfaYukle();else mesaj((await r.json()).hata||'Hata','er')});
+}
+
+// ---------- yönlendirme ----------
+async function yonlendir(){
+  const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);
+  try{
+    if(h[0]==='t'&&h[1]){
+      if(h[2]==='b'&&h[3])return await sayfaBord(h[1],h[3]);
+      if(h[2]==='b')return await sayfaBordlar(h[1]);
+      if(h[2]==='c'&&h[3])return await sayfaCift(h[1],h[3]);
+      return await sayfaSiralama(h[1]);
+    }
+    if(h[0]==='yukle')return await sayfaYukle();
+    await sayfaTakvim();
+  }catch(e){app.innerHTML=`<div class="card"><div class="msg er">${esc(e.message||'Hata')}</div><p><a href="#/">← Takvime dön</a></p></div>`}
+}
+addEventListener('hashchange',yonlendir);yonlendir();
+</script></body></html>

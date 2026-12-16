@@ -1,0 +1,49 @@
+SKOR.BRICKULUBU.COM  -  KURULUM REHBERİ (bir kere yapılır, yaklaşık 15 dakika)
+===========================================================================
+Bu klasör (skor-brickulubu) Cloudflare Worker + R2 ile çalışan sonuç sitesidir.
+Gelen sonuç TXT'si ve el DLM'si R2'ye kaydedilir, sayfaları tarayıcı kendisi çizer.
+Ücretsiz planda kalır (R2: 10 GB, Worker: günde 100 bin istek).
+
+ADIM 1 - R2 kovası (dosya deposu)
+  Cloudflare paneli > R2 Object Storage > Create bucket
+  Ad: skor-veri   (aynen böyle, küçük harf)   > Create bucket
+
+ADIM 2 - GitHub deposu
+  github.com/new  >  Repository name: skor-brickulubu  > Create repository
+  (boş depo, README ekleme)
+
+ADIM 3 - Dosyaları depoya at (PowerShell)
+  cd C:\
+  git clone https://github.com/Vulka34/skor-brickulubu.git
+  (zip'in içindekileri C:\skor-brickulubu klasörüne kopyala: wrangler.jsonc, src, public, .gitignore)
+  cd C:\skor-brickulubu
+  git config --global --add safe.directory C:/skor-brickulubu
+  git add -A
+  git commit -m "ilk kurulum"
+  git push
+
+ADIM 4 - Cloudflare'e bağla
+  Cloudflare paneli > Workers & Pages > Create > "Import a repository" (Git)
+  > skor-brickulubu depoyu seç > Deploy
+  (Proje adı skor-brickulubu kalsın. Hazır ayarlar yeterli, değiştirme.)
+  Dağıtım bitince skor.brickulubu.com adresi kendiliğinden bağlanır.
+
+ADIM 5 - Yönetici şifresi
+  Workers & Pages > skor-brickulubu > Settings > Variables and Secrets > Add
+  Type: Secret      Name: YUKLE_SIFRESI      Value: (kendi seçtiğin şifre)  > Deploy
+
+KULLANIM
+  skor.brickulubu.com/#/yukle  sayfasını aç
+  Şifreyi yaz, turnuva adını yaz (örn. Cuma Butler), sonuç TXT'sini seç
+  (tarih dosya adından otomatik gelir), varsa DLM'yi seç > Yükle.
+  Takvimde o güne turnuva adıyla yerleşir; sıralama, çift ve bord sayfaları kendiliğinden oluşur.
+  Aynı gün + aynı ad ile tekrar yüklersen eskisinin yerine geçer (düzeltme için).
+  Silmek için aynı sayfanın altındaki "Sil" düğmesi.
+
+GÜNCELLEME (sonra bir değişiklik yaparsam)
+  Yeni dosyaları C:\skor-brickulubu içine kopyala, sonra:
+  cd C:\skor-brickulubu
+  git add -A
+  git commit -m "guncelleme"
+  git push
+  (Cloudflare kendisi yeniden yayınlar.)
