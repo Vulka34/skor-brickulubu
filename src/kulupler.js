@@ -9,4 +9,5 @@ export const KULUPLER = [
   { slug: "atakoy", ad: "Ataköy" },
   { slug: "hosgoru", ad: "Hoşgörü" },
   { slug: "modadeniz", ad: "Moda Deniz" },
+  { slug: "safranbolu", ad: "Safranbolu" },
 ];
