@@ -50,6 +50,7 @@ main{min-height:300px}
 .ucluk{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:4px}
 .ucluk b{display:block;font-family:Georgia,serif;font-size:22px;color:var(--navy)}
 .ucluk span{font-size:11px;color:var(--slate)}
+.ucluk b span{font-size:inherit}.ucluk b .r{color:#C0392B}.ucluk b .s{color:#1c2a3a}
 .cubuk{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin:10px 0 4px}
 .cubuk i{display:block;height:100%;background:var(--navy2)}
 .sirada{background:var(--goldbg);border-color:var(--gold)}
@@ -95,7 +96,8 @@ main{min-height:300px}
 #bordDD{display:none}
 .ust2.ddmod{overflow:hidden}.ust2.ddmod #bordic{display:none}.ust2.ddmod #bordDD{display:block}
 .ddacilmazsa{display:block;text-align:center;padding:8px;font-size:12.5px;color:var(--navy);background:#fff;border-bottom:1px solid var(--line);text-decoration:none}
-#bordDD iframe{display:block;width:100%;height:calc(100dvh - 120px - env(safe-area-inset-top));border:0;background:#fff}
+#bordDD{overflow:hidden}
+#bordDD iframe{display:block;width:820px;border:0;background:#fff;transform-origin:0 0}
 .geri{font-size:26px;line-height:1;background:none;border:0;color:#EFE6D6;padding:0 4px}
 .el{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:6px;padding:12px;align-items:center}
 .el .oy{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:13px;line-height:1.55;min-width:0}
@@ -328,12 +330,22 @@ function bordAc(no) {
   ddSekme(false);
   // DD analizi arka planda yüklenir; sekmeye geçince hazır olur
   $("bordDD").innerHTML = ddVar ? `<a class="ddacilmazsa" target="_blank" rel="noopener" href="${esc(b.bsol)}">Sayfa boş görünüyorsa buraya dokunun ›</a><iframe src="${esc(b.bsol)}" title="DD analizi" referrerpolicy="no-referrer"></iframe>` : "";
+  ddOlcek();
   $("bordic").innerHTML = h; $("bord").classList.add("acik"); $("bord").scrollTop = 0;
 }
+function ddOlcek() {          // BridgeWebs sayfası masaüstü genişliğinde: telefon genişliğine sığacak kadar küçült
+  const f = document.querySelector("#bordDD iframe"); if (!f) return;
+  const cw = $("bord").clientWidth; if (!cw) return;
+  const W = 820, k = Math.min(1, cw / W);
+  const yuk = (window.innerHeight - 120) / k;
+  f.style.transform = `scale(${k})`; f.style.height = yuk + "px"; f.style.marginBottom = (-(yuk * (1 - k))) + "px";
+}
+window.addEventListener("resize", ddOlcek);
 function ddSekme(dd) {
   $("bord").classList.toggle("ddmod", !!dd);
   document.querySelectorAll("#bt button").forEach(x => x.classList.toggle("aktif", (x.dataset.bt === "dd") === !!dd));
   $("bord").scrollTop = 0;
+  if (dd) ddOlcek();
 }
 document.querySelectorAll("#bt button").forEach(x => x.onclick = () => ddSekme(x.dataset.bt === "dd"));
 $("geri").onclick = () => { $("bord").classList.remove("acik", "ddmod"); $("bordDD").innerHTML = ""; };

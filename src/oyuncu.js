@@ -110,7 +110,7 @@ export async function oyuncuIstek(req, env, u, p, y) {
   }
 
   // ---- Yönetim (program yükler): /api/<kulup>/oyuncu/(kod|yukle)  — kulüp şifresi gerekir
-  if ((m = p.match(/^\/api\/([a-z0-9]+)\/oyuncu\/(kod|yukle|sil)$/)) && (req.method === "POST" || req.method === "PUT")) {
+  if ((m = p.match(/^\/api\/([a-z0-9]+)\/oyuncu\/(kod|yukle|sil|liste)$/)) && (req.method === "POST" || req.method === "PUT")) {
     const kulup = m[1];
     if (!y.KULUPLER.some(x => x.slug === kulup)) return json({ hata: "Böyle bir kulüp yok." }, 404);
     if (!y.yetkili(req, env, kulup)) return json({ hata: "Şifre yanlış." }, 401);
@@ -131,6 +131,18 @@ export async function oyuncuIstek(req, env, u, p, y) {
       return json({ ok: true, eklenen, iptal });
     }
 
+    if (m[2] === "liste") {         // bu kulübün sunucudaki turnuvaları
+      const l = await env.VERI.list({ prefix: "o/t/", include: ["customMetadata"], limit: 1000 });
+      const sonuc = [];
+      for (const o of l.objects) {
+        const mm = o.key.match(/^o\/t\/([^/]+)\/genel\.json$/);
+        if (!mm || !mm[1].startsWith(kulup + "-")) continue;
+        let ad = "", tarih = "";
+        try { const d = await env.VERI.get(o.key); const j = JSON.parse(await d.text()); ad = String(j.ad || ""); tarih = String(j.tarih_gosterim || j.tarih || ""); } catch {}
+        sonuc.push({ tid: mm[1], ad, tarih, bitti: (o.customMetadata || {}).b === "1" });
+      }
+      return json({ ok: true, turnuvalar: sonuc });
+    }
     const tid = String(g.tid || "");
     if (!TID.test(tid) || !tid.startsWith(kulup + "-")) return json({ hata: "Turnuva kimliği bu kulübe ait değil." }, 400);
     if (m[2] === "sil") {          // turnuvayı tamamen kaldır: oyuncu paketleri + genel + tüm bordlar
