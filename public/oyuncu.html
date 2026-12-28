@@ -89,6 +89,13 @@ main{min-height:300px}
 .ust2.acik{display:block}
 .ust2 .bar{background:var(--navy);color:#EFE6D6;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
 .ust2 .bar b{font-family:Georgia,serif;font-size:17px}
+.bt{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:20px;padding:3px}
+.bt button{border:0;background:none;color:#EFE6D6;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:17px}
+.bt button.aktif{background:#EFE6D6;color:var(--navy)}
+#bordDD{display:none}
+.ust2.ddmod{overflow:hidden}.ust2.ddmod #bordic{display:none}.ust2.ddmod #bordDD{display:block}
+.ddacilmazsa{display:block;text-align:center;padding:8px;font-size:12.5px;color:var(--navy);background:#fff;border-bottom:1px solid var(--line);text-decoration:none}
+#bordDD iframe{display:block;width:100%;height:calc(100dvh - 120px - env(safe-area-inset-top));border:0;background:#fff}
 .geri{font-size:26px;line-height:1;background:none;border:0;color:#EFE6D6;padding:0 4px}
 .el{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:6px;padding:12px;align-items:center}
 .el .oy{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:13px;line-height:1.55;min-width:0}
@@ -103,6 +110,13 @@ main{min-height:300px}
 .tbl .t.ben{background:var(--goldbg)}
 .tbl .t small{display:block;color:var(--slate);font-size:10.5px;margin-top:1px}
 .tbl .t span:nth-child(n+2){text-align:right}
+.ddk{margin:6px 14px 4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ddk h3{margin:0 0 8px;font-size:14px;color:var(--navy);font-family:Georgia,serif}
+.ddk table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+.ddk th{font-size:13px;color:var(--slate);font-weight:700;padding:4px 0}
+.ddk td{padding:6px 0;border-top:1px solid var(--line);font-weight:600}
+.ddk td:first-child{text-align:left;color:var(--slate);font-weight:700;padding-left:4px}
+.ddk .opt{margin-top:10px;font-size:13.5px;color:var(--navy)}
 .bsol{display:block;margin:0 14px 18px;text-align:center;padding:12px;border-radius:10px;border:1px solid var(--navy2);color:var(--navy);text-decoration:none;font-weight:700;font-size:13.5px;background:#fff}
 .tum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 14px}
 .tum button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 0;font-weight:700;color:var(--navy);font-size:14px}
@@ -135,7 +149,7 @@ main{min-height:300px}
  <main id="ana"><div class="bos">Yükleniyor…</div></main>
 </div>
 
-<div class="ust2" id="bord"><div class="bar"><button class="geri" id="geri">‹</button><b id="bordbas">Bord</b></div><div id="bordic"></div></div>
+<div class="ust2" id="bord"><div class="bar"><button class="geri" id="geri">‹</button><b id="bordbas">Bord</b><div class="bt" id="bt" style="display:none"><button data-bt="bord" class="aktif">Bord</button><button data-bt="dd">DD analizi</button></div></div><div id="bordic"></div><div id="bordDD"></div></div>
 
 <script>
 "use strict";
@@ -287,6 +301,16 @@ function elHtml(b) {
   const kutu = d => `<div class="oy ${d}"><small>${YONAD[d]} (${DAG[d]})</small>${["S", "H", "D", "C"].map(s => `<div>${suit({ S: "♠", H: "♥", D: "♦", C: "♣" }[s])} ${esc(b.el[d][s])}</div>`).join("")}</div>`;
   return `<div class="el">${kutu("N")}${kutu("W")}<div class="orta"><b>${b.no}</b>Dağıtan ${DAG[b.dagitan] || ""}<br>Zonda: ${VUL[b.vul] || ""}</div>${kutu("E")}${kutu("S")}</div>`;
 }
+function ddHtml(b) {
+  if (!b.dd) return "";
+  const sat = [["N", "K"], ["S", "G"], ["E", "D"], ["W", "B"]];
+  let t = `<table><tr><th></th><th>${suit("♣")}</th><th>${suit("♦")}</th><th>${suit("♥")}</th><th>${suit("♠")}</th><th>NT</th></tr>` +
+    sat.map(([d, ad]) => `<tr><td>${ad}</td>${b.dd[d].map(n => `<td>${n}</td>`).join("")}</tr>`).join("") + `</table>`;
+  let o = "";
+  if (b.opt) o = b.opt.pas ? `<div class="opt"><b>Optimum:</b> Pas</div>` :
+    `<div class="opt"><b>Optimum:</b> ${esc(b.opt.yon)} · ${b.opt.k.map(x => suit(x)).join(" / ")} (${b.opt.puan > 0 ? "+" : ""}${b.opt.puan})</div>`;
+  return `<div class="ddk"><h3>Çift kukla (DD) tablosu</h3>${t}${o}</div>`;
+}
 function bordAc(no) {
   let b = null; const p = V.paket;
   for (const t of p.program) { const x = (t.bordlar || []).find(y => y.no === no && y.oynandi); if (x) { b = x; break; } }
@@ -295,14 +319,24 @@ function bordAc(no) {
   $("bordbas").textContent = "Bord " + no;
   const ben = (b.tablo || []).find(x => x.ben);
   const mine = p.program.flatMap(t => t.bordlar || []).find(x => x.no === no && x.oynandi);
-  let h = elHtml(b);
+  let h = elHtml(b) + ddHtml(b);
   if (mine) h += `<div class="k"><h3>Sizin sonucunuz</h3><div class="ucluk"><div><b>${suit(mine.g)}</b><span>kontrat</span></div><div><b>${mine.skor > 0 ? "+" : ""}${mine.skor}</b><span>skorunuz</span></div><div><b>${mine.yuzde != null ? "%" + Math.round(mine.yuzde) : "—"}</b><span>bord yüzdesi</span></div></div></div>`;
   h += `<div class="baslik">Tüm masaların sonuçları</div><div class="tbl"><div class="t"><span>Çift (K-G / D-B)</span><span>Kontrat</span><span>K-G skor</span><span>K-G %</span></div>` +
     (b.tablo || []).map(x => `<div class="t ${x.ben ? "ben" : ""}"><span>${esc(x.ns)}<small>${esc(x.ew)} · T${x.tur} M${x.masa}</small></span><span>${suit(x.g)}</span><span>${x.skor > 0 ? "+" : ""}${x.skor}</span><span>${x.top ? "%" + Math.round(x.mp / x.top * 100) : ""}</span></div>`).join("") + `</div>`;
-  if (b.bsol && /^https:\/\/dds\.bridgewebs\.com\//.test(b.bsol)) h += `<a class="bsol" target="_blank" rel="noopener" href="${esc(b.bsol)}">Çift kukla analizini aç ›</a>`;
+  const ddVar = !!(b.bsol && /^https:\/\/dds\.bridgewebs\.com\//.test(b.bsol));
+  $("bt").style.display = ddVar ? "flex" : "none";
+  ddSekme(false);
+  // DD analizi arka planda yüklenir; sekmeye geçince hazır olur
+  $("bordDD").innerHTML = ddVar ? `<a class="ddacilmazsa" target="_blank" rel="noopener" href="${esc(b.bsol)}">Sayfa boş görünüyorsa buraya dokunun ›</a><iframe src="${esc(b.bsol)}" title="DD analizi" referrerpolicy="no-referrer"></iframe>` : "";
   $("bordic").innerHTML = h; $("bord").classList.add("acik"); $("bord").scrollTop = 0;
 }
-$("geri").onclick = () => $("bord").classList.remove("acik");
+function ddSekme(dd) {
+  $("bord").classList.toggle("ddmod", !!dd);
+  document.querySelectorAll("#bt button").forEach(x => x.classList.toggle("aktif", (x.dataset.bt === "dd") === !!dd));
+  $("bord").scrollTop = 0;
+}
+document.querySelectorAll("#bt button").forEach(x => x.onclick = () => ddSekme(x.dataset.bt === "dd"));
+$("geri").onclick = () => { $("bord").classList.remove("acik", "ddmod"); $("bordDD").innerHTML = ""; };
 
 /* ---------- aç ---------- */
 if ("serviceWorker" in navigator) { /* çevrimdışı önbellek bilerek kullanılmıyor: veriler hep taze olsun */ }
