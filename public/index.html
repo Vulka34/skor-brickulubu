@@ -14,6 +14,6 @@ a.k:hover{background:#ecfdf5}
 <main><p>Turnuva takvimi ve sonuçları için kulübü seçin.</p><div class="g" id="g"></div></main>
 <script>
 fetch('/api/kulupler').then(r=>r.json()).then(L=>{
- document.getElementById('g').innerHTML=L.map(k=>`<a class="k" href="/${k.slug}/">${k.ad.replace(/[&<>]/g,'')}</a>`).join('');
+ document.getElementById('g').innerHTML=L.sort((a,b)=>a.ad.localeCompare(b.ad,'tr')).map(k=>`<a class="k" href="/${k.slug}/">${k.ad.replace(/[&<>]/g,'')}</a>`).join('');
 });
 </script></body></html>
