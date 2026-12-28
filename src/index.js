@@ -2,6 +2,7 @@
 // Yük: yalnızca dosya saklama/okuma. Sayfaları tarayıcı kendisi çizer (CPU'ya yük yok → ücretsiz plan yeter).
 
 import { KULUPLER } from "./kulupler.js";
+import { oyuncuIstek } from "./oyuncu.js";
 
 const UZANTI = /\.(html|dlm|txt|xml|css|js|png|jpg|jpeg|gif|svg|pdf)$/i;
 const TUR = {
@@ -68,6 +69,10 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     const p = u.pathname;
+
+    // ---- Oyuncu portalı (QR ile giriş, kişiye özel paket) ----
+    const oy = await oyuncuIstek(req, env, u, p, { yetkili, KULUPLER });
+    if (oy) return oy;
 
     if (p === "/api/kulupler" && req.method === "GET") {
       return json(KULUPLER, 200, { "cache-control": "public, max-age=300" });

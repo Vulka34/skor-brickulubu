@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Briç Skor · Oyuncu</title>
+<link rel="manifest" href="/oyuncu.webmanifest">
+<meta name="theme-color" content="#17324F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Briç Skor">
+<link rel="apple-touch-icon" href="/oyuncu-192.png">
+<link rel="icon" href="/oyuncu-192.png">
+<meta name="robots" content="noindex">
+<style>
+:root{--navy:#17324F;--navy2:#2C4A6B;--cream:#FAF6EF;--card:#fff;--line:#E7E0D4;--ink:#1E2530;--slate:#6B7280;--green:#2E6B4F;--red:#A6373D;--gold:#C99A3A;--goldbg:#FBF1DC;--soft:#F1EBDD}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--cream);color:var(--ink);max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif}
+button{font:inherit;cursor:pointer}
+.gizle{display:none!important}
+/* giriş */
+.giris{min-height:100vh;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:24px}
+.gkart{background:var(--cream);border-radius:16px;padding:28px 24px;width:100%;max-width:340px;text-align:center}
+.gkart h1{font-size:22px;margin-bottom:6px}
+.gkart p{font-size:13.5px;color:var(--slate);line-height:1.5;margin-bottom:16px}
+.gkart input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:19px;text-align:center;letter-spacing:2px;text-transform:uppercase;background:#fff}
+.gkart button{width:100%;margin-top:12px;background:var(--navy);color:#EFE6D6;border:0;border-radius:10px;padding:13px;font-weight:700;font-size:15px}
+.hata{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+.not{font-size:12px;color:var(--slate);margin-top:14px;line-height:1.5}
+/* üst */
+header{background:var(--navy);color:#EFE6D6;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+header h1{font-size:18px;line-height:1.25}
+header .alt{font-size:11.5px;color:#9FB3C8;margin-top:4px;display:flex;gap:6px;align-items:center}
+.nokta{width:7px;height:7px;border-radius:50%;background:#4CAF71;flex:none}.nokta.eski{background:#C0392B}
+header .sag{display:flex;flex-direction:column;align-items:flex-end;gap:7px;font-size:11.5px}
+header .sag a,header .sag button{color:#B9C9D8;background:none;border:0;text-decoration:underline;font-size:11.5px;padding:0}
+.sekmeler{display:flex;gap:4px;background:var(--card);padding:8px 8px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.sekme{flex:1 0 auto;text-align:center;padding:9px 11px;font-size:12.5px;font-weight:600;color:#9C9484;border-radius:20px;white-space:nowrap}
+.sekme.aktif{background:var(--navy);color:#EFE6D6}
+main{min-height:300px}
+.bos{text-align:center;color:var(--slate);padding:40px 20px;font-size:14px;line-height:1.5}
+/* kartlar */
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 14px;padding:14px}
+.k h3{font-size:14px;color:var(--navy);margin-bottom:8px}
+.buyuk{text-align:center;padding:18px 10px}
+.buyuk .yuz{font-family:Georgia,serif;font-size:44px;font-weight:600;color:var(--navy);line-height:1}
+.buyuk .sira{margin-top:8px;font-size:14px;color:var(--slate)}
+.buyuk .sira b{color:var(--ink)}
+.ucluk{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:4px}
+.ucluk b{display:block;font-family:Georgia,serif;font-size:22px;color:var(--navy)}
+.ucluk span{font-size:11px;color:var(--slate)}
+.cubuk{height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.cubuk i{display:block;height:100%;background:var(--navy2)}
+.sirada{background:var(--goldbg);border-color:var(--gold)}
+.sirada .b{font-size:17px;font-weight:700;margin:2px 0}
+.sirada .a{font-size:13px;color:#5b4a1d;line-height:1.5}
+.mini{font-size:12px;color:var(--slate);line-height:1.5}
+/* sıralama */
+.baslik{padding:14px 16px 2px;font-size:13px;font-weight:700;color:var(--navy)}
+.sr{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:7px 14px}
+.sr.bir{background:var(--goldbg);border-color:var(--gold)}
+.sr.ben{outline:2px solid var(--navy2)}
+.sr .n{font-family:Georgia,serif;font-size:16px;font-weight:600;width:22px;color:var(--slate)}
+.sr .g{flex:1;min-width:0}.sr .g b{display:block;font-size:13.5px;line-height:1.3}.sr .g span{font-size:11px;color:var(--slate)}
+.sr .y{font-family:Georgia,serif;font-size:16px;font-weight:600;color:var(--green)}
+/* program */
+.tur{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 14px;overflow:hidden}
+.tur.simdi{border-color:var(--gold);box-shadow:0 0 0 2px var(--goldbg)}
+.tur .ust{background:var(--soft);padding:10px 13px;display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.tur .ust small{font-weight:600;color:var(--slate)}
+.tur .ic{padding:10px 13px;font-size:13px;line-height:1.55}
+.cipler{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cip{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;background:#fff;color:var(--slate)}
+.cip.oynandi{background:#E9F4EE;border-color:#bfe0cd;color:var(--green)}
+/* skor kağıdı */
+.bs{display:grid;grid-template-columns:30px 1fr 54px 64px 52px;gap:4px;align-items:center;padding:11px 13px;border-top:1px solid var(--line);background:var(--card);font-size:13px;width:100%;text-align:left;border-left:0;border-right:0;border-bottom:0;color:inherit}
+.bs.dok{cursor:pointer}.bs:active.dok{background:#F6F2E7}
+.bs .no{color:var(--slate);font-weight:700}
+.bs .sk{text-align:right;font-weight:700}.sk.p{color:var(--green)}.sk.n{color:var(--red)}
+.bs .yz{text-align:right;font-size:12px;color:var(--navy2);font-weight:700}
+.bs .sn{text-align:right;color:var(--slate)}
+.kon{font-weight:700}.kon .h,.h{color:#C0392B}
+.baslikbs{display:grid;grid-template-columns:30px 1fr 54px 64px 52px;gap:4px;padding:6px 13px;font-size:9.5px;font-weight:700;color:var(--slate);text-transform:uppercase;background:#F6F2E7}
+.baslikbs span:nth-child(n+3){text-align:right}
+.ipucu{padding:4px 16px 14px;font-size:11.5px;color:var(--slate);line-height:1.5}
+/* bord detay */
+.ust2{position:fixed;inset:0;background:var(--cream);max-width:520px;margin:0 auto;overflow-y:auto;z-index:20;display:none}
+.ust2.acik{display:block}
+.ust2 .bar{background:var(--navy);color:#EFE6D6;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+.ust2 .bar b{font-family:Georgia,serif;font-size:17px}
+.geri{font-size:26px;line-height:1;background:none;border:0;color:#EFE6D6;padding:0 4px}
+.el{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:6px;padding:12px;align-items:center}
+.el .oy{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:13px;line-height:1.55;min-width:0}
+.el .oy small{display:block;font-size:10px;font-weight:700;color:var(--slate);letter-spacing:.4px;margin-bottom:2px}
+.el .N{grid-column:2;grid-row:1}.el .W{grid-column:1;grid-row:2}.el .E{grid-column:3;grid-row:2}.el .S{grid-column:2;grid-row:3}
+.el .orta{grid-column:2;grid-row:2;text-align:center;font-size:12px;color:var(--slate);line-height:1.5}
+.el .orta b{display:block;font-family:Georgia,serif;font-size:20px;color:var(--navy)}
+.r{color:#C0392B}.s{color:#1c2a3a}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 14px 14px;overflow:hidden}
+.tbl .t{display:grid;grid-template-columns:1fr 58px 62px 46px;gap:4px;padding:9px 11px;border-top:1px solid var(--line);font-size:12.5px;align-items:center}
+.tbl .t:first-child{border-top:0;background:var(--soft);font-size:9.5px;font-weight:700;color:var(--slate);text-transform:uppercase}
+.tbl .t.ben{background:var(--goldbg)}
+.tbl .t small{display:block;color:var(--slate);font-size:10.5px;margin-top:1px}
+.tbl .t span:nth-child(n+2){text-align:right}
+.bsol{display:block;margin:0 14px 18px;text-align:center;padding:12px;border-radius:10px;border:1px solid var(--navy2);color:var(--navy);text-decoration:none;font-weight:700;font-size:13.5px;background:#fff}
+.tum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 14px}
+.tum button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 0;font-weight:700;color:var(--navy);font-size:14px}
+.tum button.oyn{background:#E9F4EE;border-color:#bfe0cd}
+.liste .li{display:block;width:calc(100% - 28px);margin:8px 14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.liste .li b{display:block;font-size:14px}.liste .li span{font-size:11.5px;color:var(--slate)}
+</style></head><body>
+
+<section class="giris gizle" id="giris">
+ <div class="gkart">
+  <h1>♠ Briç Skor</h1>
+  <p>Oyuncu kartınızdaki <b>QR kodu</b> telefonunuzun kamerasıyla okutun. Bir kez okutmanız yeter.<br>QR çalışmazsa kartınızdaki kodu aşağıya yazın.</p>
+  <input id="kod" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" maxlength="20">
+  <button id="gir">Giriş</button>
+  <div class="hata" id="girhata"></div>
+  <div class="not" id="ios"></div>
+ </div>
+</section>
+
+<div id="uyg" class="gizle">
+ <header>
+  <div><h1 id="bas">Turnuva</h1><div class="alt"><span class="nokta" id="nokta"></span><span id="alt">yükleniyor…</span></div></div>
+  <div class="sag"><button id="liste">Turnuvalarım</button><button id="cik">Çıkış</button></div>
+ </header>
+ <nav class="sekmeler" id="sekmeler">
+  <div class="sekme aktif" data-s="genel">Genel</div><div class="sekme" data-s="siralama">Sıralama</div>
+  <div class="sekme" data-s="program">Programım</div><div class="sekme" data-s="skor">Skor kâğıdı</div>
+  <div class="sekme gizle" data-s="tum" id="tumsek">Tüm bordlar</div>
+ </nav>
+ <main id="ana"><div class="bos">Yükleniyor…</div></main>
+</div>
+
+<div class="ust2" id="bord"><div class="bar"><button class="geri" id="geri">‹</button><b id="bordbas">Bord</b></div><div id="bordic"></div></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const suit = h => esc(h).replace(/♠/g, '<span class="s">♠</span>').replace(/♣/g, '<span class="s">♣</span>').replace(/♥/g, '<span class="r">♥</span>').replace(/♦/g, '<span class="r">♦</span>');
+const VUL = { None: "Kimse", NS: "K-G", EW: "D-B", All: "Herkes" }, DAG = { N: "K", E: "D", S: "G", W: "B" };
+const YONAD = { N: "Kuzey", E: "Doğu", S: "Güney", W: "Batı" };
+let K = null, TID = null, V = { paket: null, genel: null, g: "", p: "", bitti: false }, TUM = null, SEK = "genel", ZAMAN = null, SON = 0;
+
+async function api(yol, opt) {
+  const r = await fetch(yol, Object.assign({ credentials: "same-origin" }, opt || {}));
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401) throw Object.assign(new Error("giris"), { giris: true });
+  if (!r.ok) throw new Error((j && j.hata) || "Hata " + r.status);
+  return j;
+}
+function goster(ad) { for (const x of ["giris", "uyg"]) $(x).classList.toggle("gizle", x !== ad); }
+
+/* ---------- giriş ---------- */
+function girisEkrani() {
+  goster("giris");
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), pwa = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  $("ios").textContent = (ios && pwa) ? "Ana ekran uygulamasında kod bir kez yazılır; sonra telefon hatırlar." : "Kartınız yoksa direktöre başvurun.";
+}
+$("gir").onclick = async () => {
+  $("girhata").textContent = "";
+  try { await api("/api/oyuncu/giris", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kod: $("kod").value }) }); baslat(); }
+  catch (e) { $("girhata").textContent = e.giris ? "Kod geçersiz." : e.message; }
+};
+$("kod").addEventListener("keydown", e => { if (e.key === "Enter") $("gir").click(); });
+$("cik").onclick = async () => { try { await api("/api/oyuncu/cikis", { method: "POST" }); } catch (e) {} K = null; clearInterval(ZAMAN); girisEkrani(); };
+$("liste").onclick = () => listeGoster();
+
+/* ---------- başlangıç ---------- */
+async function baslat() {
+  try { K = await api("/api/oyuncu/ben"); } catch (e) { if (e.giris) return girisEkrani(); $("ana").innerHTML = `<div class="bos">${esc(e.message)}</div>`; goster("uyg"); return; }
+  const h = (location.hash.match(/t=([a-z0-9-]+)/) || [])[1];
+  const bugun = new Date().toISOString().slice(0, 10);
+  const sec = K.turnuvalar.find(t => t.tid === h) || K.turnuvalar.find(t => !t.bitti && t.tarih === bugun) || K.turnuvalar.find(t => !t.bitti) || K.turnuvalar[0];
+  if (!sec) { goster("uyg"); $("bas").textContent = K.ad || "Hoş geldiniz"; $("alt").textContent = "kayıtlı turnuva yok"; $("sekmeler").classList.add("gizle");
+    $("ana").innerHTML = `<div class="bos"><b>${esc(K.ad)}</b>, hoş geldiniz.<br><br>Henüz oynadığınız bir turnuva yok. Bir turnuvaya katıldığınızda sonuçlarınız burada görünecek.</div>`; return; }
+  $("sekmeler").classList.remove("gizle");
+  turnuvaAc(sec.tid);
+}
+function listeGoster() {
+  clearInterval(ZAMAN);
+  $("sekmeler").classList.add("gizle"); $("bas").textContent = "Turnuvalarım"; $("alt").textContent = K.ad;
+  $("ana").innerHTML = `<div class="liste">` + (K.turnuvalar.length ? K.turnuvalar.map(t => `<button class="li" data-t="${esc(t.tid)}"><b>${esc(t.ad || t.tid)}</b><span>${esc(t.tarih)} ${t.bitti ? "· bitti" : "· devam ediyor"}</span></button>`).join("") : `<div class="bos">Kayıtlı turnuva yok.</div>`) + `</div>`;
+  $("ana").querySelectorAll(".li").forEach(b => b.onclick = () => { $("sekmeler").classList.remove("gizle"); turnuvaAc(b.dataset.t); });
+}
+async function turnuvaAc(tid) {
+  TID = tid; V = { paket: null, genel: null, g: "", p: "", bitti: false }; TUM = null; SEK = "genel";
+  document.querySelectorAll(".sekme").forEach(s => s.classList.toggle("aktif", s.dataset.s === "genel"));
+  goster("uyg"); $("ana").innerHTML = `<div class="bos">Yükleniyor…</div>`; history.replaceState(null, "", "#t=" + tid);
+  await yenile(); clearInterval(ZAMAN); ZAMAN = setInterval(() => { if (!document.hidden) yenile(); }, 20000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && TID && Date.now() - SON > 8000) yenile(); });
+
+async function yenile() {
+  if (!TID) return;
+  try {
+    const j = await api(`/api/oyuncu/t/${TID}?g=${encodeURIComponent(V.g)}&p=${encodeURIComponent(V.p)}`);
+    let degisti = false;
+    if (j.paket) { V.paket = j.paket; degisti = true; } if (j.genel) { V.genel = j.genel; degisti = true; }
+    V.p = j.p; V.g = j.g;
+    if (j.bitti !== V.bitti) { V.bitti = j.bitti; degisti = true; }
+    if (V.bitti && !TUM) { try { TUM = await api(`/api/oyuncu/t/${TID}/tum`); degisti = true; } catch (e) {} }
+    SON = Date.now(); $("nokta").className = "nokta";
+    $("alt").textContent = "güncel · " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    if (degisti || !$("ana").dataset.ok) { $("ana").dataset.ok = "1"; ciz(); }
+  } catch (e) {
+    if (e.giris) { clearInterval(ZAMAN); return girisEkrani(); }
+    $("nokta").className = "nokta eski"; $("alt").textContent = V.paket ? "bağlantı yok · son bilgiler gösteriliyor" : e.message;
+    if (!V.paket) $("ana").innerHTML = `<div class="bos">${esc(e.message)}</div>`;
+  }
+}
+
+/* ---------- çizim ---------- */
+document.querySelectorAll(".sekme").forEach(s => s.onclick = () => { SEK = s.dataset.s; document.querySelectorAll(".sekme").forEach(x => x.classList.toggle("aktif", x === s)); ciz(); window.scrollTo(0, 0); });
+function ciz() {
+  const p = V.paket, g = V.genel; if (!p) return;
+  $("bas").textContent = p.ad || "Turnuva";
+  $("tumsek").classList.toggle("gizle", !(V.bitti && TUM));
+  if (SEK === "tum" && !(V.bitti && TUM)) SEK = "genel";
+  const f = { genel, siralama, program, skor, tum }[SEK];
+  const y = window.scrollY; $("ana").innerHTML = f(p, g); baglan(); window.scrollTo(0, y);
+}
+function benSatir(p, g) { return g ? g.siralama.find(r => r.no === p.ben.cift_no) : null; }
+function genel(p, g) {
+  const b = p.ben, r = benSatir(p, g), oynanan = g ? g.oynanan : 0, top = g ? g.toplam : 0;
+  const prog = p.program.filter(x => !x.bay);
+  let sirada = null; for (const t of prog) { if (t.bordlar.some(x => !x.oynandi)) { sirada = t; break; } }
+  const benOyn = prog.reduce((a, t) => a + t.bordlar.filter(x => x.oynandi).length, 0), benTop = prog.reduce((a, t) => a + t.bordlar.length, 0);
+  const sayi = g ? g.siralama.filter(x => !g.mitchell || x.yon === b.yon).length : 0;
+  let h = `<div class="k buyuk"><div class="mini">${esc(b.ad)} &amp; ${esc(b.es || "—")}</div>` +
+    (r && r.bord ? `<div class="yuz" style="margin-top:10px">%${r.yuzde.toFixed(2)}</div><div class="sira"><b>${r.sira}.</b> sıradasınız${sayi ? " / " + sayi + " çift" : ""}${b.yon ? " · " + b.yon + " sıralaması" : ""}</div>` :
+      `<div class="sira" style="margin-top:10px">Henüz sonucunuz yok. İlk bordunuzu oynayınca burada görünecek.</div>`) + `</div>`;
+  if (V.bitti) h += `<div class="k sirada"><div class="b">Turnuva bitti</div><div class="a">Skor kâğıdınıza ve <b>Tüm bordlar</b> sekmesine bakarak tüm ellere ulaşabilirsiniz.</div></div>`;
+  else if (sirada) {
+    const ilk = sirada.bordlar.find(x => !x.oynandi);
+    h += `<div class="k sirada"><div class="mini" style="color:#8a6416;font-weight:700">SIRADAKİ</div><div class="b">Tur ${sirada.tur} · Masa ${sirada.masa} · ${esc(sirada.yon)}</div>
+      <div class="a">Rakip: ${esc(sirada.rakip)}<br>Bordlar: ${sirada.bordlar[0].no}–${sirada.bordlar[sirada.bordlar.length - 1].no}${ilk ? " (sıradaki: " + ilk.no + ")" : ""}</div></div>`;
+  } else if (prog.length) h += `<div class="k sirada"><div class="b">Bordlarınızı bitirdiniz</div><div class="a">Sıralama diğer çiftler oynadıkça güncellenir.</div></div>`;
+  h += `<div class="k"><h3>Genel durum</h3><div class="ucluk"><div><b>${benOyn}/${benTop}</b><span>sizin bordlarınız</span></div><div><b>${g ? g.masa : "—"}</b><span>masa</span></div><div><b>${b.cift_no}</b><span>çift no</span></div></div>
+    <div class="cubuk"><i style="width:${top ? Math.round(oynanan / top * 100) : 0}%"></i></div><div class="mini">Turnuvada ${oynanan} / ${top} bord oynandı</div></div>`;
+  h += `<div class="k mini">${esc(g ? g.hareket : "")} · ${esc(p.tarih_gosterim || p.tarih)}<br>Elleri, bordu oynayıp sonucu girildikten sonra Skor kâğıdı'ndan görebilirsiniz.</div>`;
+  return h;
+}
+function siralama(p, g) {
+  if (!g || !g.siralama.length) return `<div class="bos">Henüz sonuç yok.</div>`;
+  const grup = g.mitchell ? [["K-G", "Kuzey-Güney sıralaması"], ["D-B", "Doğu-Batı sıralaması"]] : [["", "Sıralama"]];
+  let h = ""; for (const [y, ad] of grup) {
+    const l = g.siralama.filter(r => !g.mitchell || r.yon === y); if (!l.length) continue;
+    h += `<div class="baslik">${ad}</div>` + l.map(r => `<div class="sr ${r.sira === 1 ? "bir" : ""} ${r.no === p.ben.cift_no ? "ben" : ""}"><div class="n">${r.sira}</div><div class="g"><b>${esc(r.ad)}</b><span>${r.bord} bord</span></div><div class="y">%${r.yuzde.toFixed(2)}</div></div>`).join("");
+  }
+  return h + `<div class="ipucu">Çerçeveli satır sizsiniz. Sıralama her bord girildikçe güncellenir.</div>`;
+}
+function program(p) {
+  if (!p.program.length) return `<div class="bos">Program bulunamadı.</div>`;
+  let sirada = true;
+  return p.program.map(t => {
+    if (t.bay) return `<div class="tur"><div class="ust"><span>Tur ${t.tur}</span><small>Bay</small></div><div class="ic">Bu turda <b>bay geçiyorsunuz</b>, oyun yok.</div></div>`;
+    const simdi = sirada && t.bordlar.some(x => !x.oynandi); if (simdi) sirada = false;
+    return `<div class="tur ${simdi && !V.bitti ? "simdi" : ""}"><div class="ust"><span>Tur ${t.tur}</span><small>Masa ${t.masa} · ${esc(t.yon)}</small></div>
+      <div class="ic">Rakip: <b>${esc(t.rakip)}</b> (çift ${t.rakip_no})<div class="cipler">${t.bordlar.map(b => `<span class="cip ${b.oynandi ? "oynandi" : ""}">Bord ${b.no}${b.oynandi && b.yuzde != null ? " · %" + Math.round(b.yuzde) : ""}</span>`).join("")}</div></div></div>`;
+  }).join("");
+}
+function skor(p) {
+  const tur = p.program.filter(t => !t.bay && t.bordlar.some(b => b.oynandi));
+  if (!tur.length) return `<div class="bos">Henüz oynadığınız bord yok.</div>`;
+  return tur.map(t => `<div class="tur"><div class="ust"><span>Tur ${t.tur} · Masa ${t.masa}</span><small>${esc(t.rakip)}</small></div>
+    <div class="baslikbs"><span></span><span>Kontrat</span><span>Sonuç</span><span>Skor</span><span>%</span></div>` +
+    t.bordlar.map(b => b.oynandi ? `<button class="bs dok" data-b="${b.no}"><span class="no">${b.no}</span><span class="kon">${suit(b.g)}</span><span class="sn">${esc(b.sonuc || "")}</span>
+      <span class="sk ${b.skor >= 0 ? "p" : "n"}">${b.skor > 0 ? "+" : ""}${b.skor}</span><span class="yz">${b.yuzde != null ? "%" + Math.round(b.yuzde) : ""}</span></button>`
+      : `<div class="bs"><span class="no">${b.no}</span><span class="mini" style="grid-column:2/6">henüz oynanmadı</span></div>`).join("") + `</div>`).join("")
+    + `<div class="ipucu">Skor ve % sizin açınızdan gösterilir. Eli, diğer masaların sonuçlarını görmek için bordun satırına dokunun.</div>`;
+}
+function tum(p) {
+  const oyn = new Set(p.program.flatMap(t => t.bordlar.filter(b => b.oynandi).map(b => b.no)));
+  return `<div class="baslik">Turnuvanın tüm bordları</div><div class="tum">${TUM.bordlar.map(b => `<button data-b="${b.no}" class="${oyn.has(b.no) ? "oyn" : ""}">${b.no}</button>`).join("")}</div>
+    <div class="ipucu">Yeşil: sizin oynadığınız bordlar. Herhangi birine dokunup eli ve tüm masaların sonuçlarını görebilirsiniz.</div>`;
+}
+function baglan() { $("ana").querySelectorAll("[data-b]").forEach(b => b.onclick = () => bordAc(+b.dataset.b)); }
+
+/* ---------- bord ---------- */
+function elHtml(b) {
+  if (!b.el) return `<div class="k mini">Bu bordun el kaydı bulunamadı.</div>`;
+  const kutu = d => `<div class="oy ${d}"><small>${YONAD[d]} (${DAG[d]})</small>${["S", "H", "D", "C"].map(s => `<div>${suit({ S: "♠", H: "♥", D: "♦", C: "♣" }[s])} ${esc(b.el[d][s])}</div>`).join("")}</div>`;
+  return `<div class="el">${kutu("N")}${kutu("W")}<div class="orta"><b>${b.no}</b>Dağıtan ${DAG[b.dagitan] || ""}<br>Zonda: ${VUL[b.vul] || ""}</div>${kutu("E")}${kutu("S")}</div>`;
+}
+function bordAc(no) {
+  let b = null; const p = V.paket;
+  for (const t of p.program) { const x = (t.bordlar || []).find(y => y.no === no && y.oynandi); if (x) { b = x; break; } }
+  if (!b && TUM) b = TUM.bordlar.find(x => x.no === no);
+  if (!b) return;
+  $("bordbas").textContent = "Bord " + no;
+  const ben = (b.tablo || []).find(x => x.ben);
+  const mine = p.program.flatMap(t => t.bordlar || []).find(x => x.no === no && x.oynandi);
+  let h = elHtml(b);
+  if (mine) h += `<div class="k"><h3>Sizin sonucunuz</h3><div class="ucluk"><div><b>${suit(mine.g)}</b><span>kontrat</span></div><div><b>${mine.skor > 0 ? "+" : ""}${mine.skor}</b><span>skorunuz</span></div><div><b>${mine.yuzde != null ? "%" + Math.round(mine.yuzde) : "—"}</b><span>bord yüzdesi</span></div></div></div>`;
+  h += `<div class="baslik">Tüm masaların sonuçları</div><div class="tbl"><div class="t"><span>Çift (K-G / D-B)</span><span>Kontrat</span><span>K-G skor</span><span>K-G %</span></div>` +
+    (b.tablo || []).map(x => `<div class="t ${x.ben ? "ben" : ""}"><span>${esc(x.ns)}<small>${esc(x.ew)} · T${x.tur} M${x.masa}</small></span><span>${suit(x.g)}</span><span>${x.skor > 0 ? "+" : ""}${x.skor}</span><span>${x.top ? "%" + Math.round(x.mp / x.top * 100) : ""}</span></div>`).join("") + `</div>`;
+  if (b.bsol && /^https:\/\/dds\.bridgewebs\.com\//.test(b.bsol)) h += `<a class="bsol" target="_blank" rel="noopener" href="${esc(b.bsol)}">Çift kukla analizini aç ›</a>`;
+  $("bordic").innerHTML = h; $("bord").classList.add("acik"); $("bord").scrollTop = 0;
+}
+$("geri").onclick = () => $("bord").classList.remove("acik");
+
+/* ---------- aç ---------- */
+if ("serviceWorker" in navigator) { /* çevrimdışı önbellek bilerek kullanılmıyor: veriler hep taze olsun */ }
+baslat();
+</script></body></html>
