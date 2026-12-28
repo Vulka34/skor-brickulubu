@@ -110,7 +110,7 @@ export async function oyuncuIstek(req, env, u, p, y) {
   }
 
   // ---- Yönetim (program yükler): /api/<kulup>/oyuncu/(kod|yukle)  — kulüp şifresi gerekir
-  if ((m = p.match(/^\/api\/([a-z0-9]+)\/oyuncu\/(kod|yukle)$/)) && (req.method === "POST" || req.method === "PUT")) {
+  if ((m = p.match(/^\/api\/([a-z0-9]+)\/oyuncu\/(kod|yukle|sil)$/)) && (req.method === "POST" || req.method === "PUT")) {
     const kulup = m[1];
     if (!y.KULUPLER.some(x => x.slug === kulup)) return json({ hata: "Böyle bir kulüp yok." }, 404);
     if (!y.yetkili(req, env, kulup)) return json({ hata: "Şifre yanlış." }, 401);
@@ -133,6 +133,17 @@ export async function oyuncuIstek(req, env, u, p, y) {
 
     const tid = String(g.tid || "");
     if (!TID.test(tid) || !tid.startsWith(kulup + "-")) return json({ hata: "Turnuva kimliği bu kulübe ait değil." }, 400);
+    if (m[2] === "sil") {          // turnuvayı tamamen kaldır: oyuncu paketleri + genel + tüm bordlar
+      let silinen = 0, cursor;
+      do {
+        const l = await env.VERI.list({ prefix: "o/p/", cursor, limit: 1000 });
+        const anahtarlar = l.objects.map(o => o.key).filter(k => k.endsWith(`/${tid}.json`));
+        if (anahtarlar.length) { await env.VERI.delete(anahtarlar); silinen += anahtarlar.length; }
+        cursor = l.truncated ? l.cursor : undefined;
+      } while (cursor);
+      await env.VERI.delete([`o/t/${tid}/genel.json`, `o/t/${tid}/tum.json`]);
+      return json({ ok: true, silinen });
+    }
     const b = g.bitti ? "1" : "0";
     let yazilan = 0;
     if (g.genel) {
